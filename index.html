@@ -17,27 +17,27 @@
 <style>
 :root{
   /* Une colonne étroite, un grand chiffre en serif, le reste en sans compact. */
-  --bg:#fbf3f8; --card:rgba(255,255,255,.72); --solid:#ffffff; --field:rgba(255,255,255,.75);
-  --ink:#2a1238; --muted:#7a6784; --line:rgba(120,60,140,.16);
-  --accent:#d4157f; --accent-ink:#ffffff; --good:#12805c; --bad:#c2371f;
-  --track:rgba(110,60,150,.14);
-  --blue:#2878bd; --pink:#e91e8c; --violet:#4a3a9c;
-  --b1:rgba(40,120,189,.34); --b2:rgba(74,58,156,.30); --b3:rgba(233,30,140,.34);
+  --bg:#fdf2f6; --card:rgba(255,255,255,.74); --solid:#ffffff; --field:rgba(255,255,255,.78);
+  --ink:#3b1b2d; --muted:#8c6478; --line:rgba(205,90,140,.18);
+  --accent:#cf2480; --accent-ink:#ffffff; --good:#12805c; --bad:#c2371f;
+  --track:rgba(220,110,160,.18);
+  --blue:#e6779f; --pink:#d92b8f; --violet:#bf2a7e;
+  --b1:rgba(235,160,190,.50); --b2:rgba(252,205,220,.60); --b3:rgba(219,43,143,.26);
   --display:'Instrument Serif',Georgia,'Times New Roman',serif;
   --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#150a26; --card:rgba(46,24,80,.60); --solid:#24123f; --field:rgba(255,255,255,.07);
-  --ink:#f8eefc; --muted:#bba5ce; --line:rgba(255,255,255,.13);
+  --bg:#220d1b; --card:rgba(80,28,58,.55); --solid:#341329; --field:rgba(255,255,255,.07);
+  --ink:#fdeff5; --muted:#d4a9bd; --line:rgba(255,255,255,.13);
   --accent:#ff5cb4; --accent-ink:#2a0a24; --good:#5be0b0; --bad:#ff9a85; --track:rgba(255,255,255,.14);
-  --blue:#5aa9ff; --pink:#ff5cb4; --violet:#a094ff;
-  --b1:rgba(40,120,189,.55); --b2:rgba(100,70,200,.45); --b3:rgba(233,30,140,.48); color-scheme:dark}}
+  --blue:#ff9cc6; --pink:#ff5cb4; --violet:#f0589f;
+  --b1:rgba(230,140,180,.38); --b2:rgba(255,190,210,.20); --b3:rgba(219,43,143,.50); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#150a26; --card:rgba(46,24,80,.60); --solid:#24123f; --field:rgba(255,255,255,.07);
-  --ink:#f8eefc; --muted:#bba5ce; --line:rgba(255,255,255,.13);
+  --bg:#220d1b; --card:rgba(80,28,58,.55); --solid:#341329; --field:rgba(255,255,255,.07);
+  --ink:#fdeff5; --muted:#d4a9bd; --line:rgba(255,255,255,.13);
   --accent:#ff5cb4; --accent-ink:#2a0a24; --good:#5be0b0; --bad:#ff9a85; --track:rgba(255,255,255,.14);
-  --blue:#5aa9ff; --pink:#ff5cb4; --violet:#a094ff;
-  --b1:rgba(40,120,189,.55); --b2:rgba(100,70,200,.45); --b3:rgba(233,30,140,.48); color-scheme:dark}
+  --blue:#ff9cc6; --pink:#ff5cb4; --violet:#f0589f;
+  --b1:rgba(230,140,180,.38); --b2:rgba(255,190,210,.20); --b3:rgba(219,43,143,.50); color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;min-height:100%}
@@ -53,7 +53,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .kicker{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .icon-btn{border:1px solid var(--line);background:var(--field);color:var(--ink);width:40px;height:40px;border-radius:12px;font:inherit;font-size:18px;cursor:pointer;display:grid;place-items:center}
 .icon-btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.hero{background:var(--card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 24px 60px -28px rgba(160,20,120,.45);border:1px solid var(--line);border-radius:28px;padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px}
+.hero{background:var(--card);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 24px 60px -30px rgba(217,43,143,.45);border:1px solid var(--line);border-radius:28px;padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px}
 .hero .label{font-size:14px;color:var(--muted);font-weight:500}
 .big{background:linear-gradient(100deg,var(--blue) 0%,var(--pink) 58%,var(--violet) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-bottom:.06em;font-family:var(--display);font-size:clamp(64px,19vw,92px);line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 0}
 .big small{font-size:.5em;margin-left:4px;color:var(--muted)}
@@ -68,7 +68,7 @@ form h2,.list h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;te
 input{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-width:0;width:100%}
 input::placeholder{color:var(--muted)}
 #amount{max-width:140px;text-align:right;font-variant-numeric:tabular-nums}
-.primary{font:inherit;font-weight:600;border:0;border-radius:14px;padding:14px 18px;background:linear-gradient(100deg,#e11d87,#5b3fc0);color:#fff;cursor:pointer;box-shadow:0 10px 24px -12px rgba(225,29,135,.8)}
+.primary{font:inherit;font-weight:600;border:0;border-radius:14px;padding:14px 18px;background:linear-gradient(100deg,#ea5fa5,#d02584);color:#fff;cursor:pointer;box-shadow:0 10px 24px -12px rgba(217,43,143,.8)}
 .secondary{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:var(--field);color:var(--ink);cursor:pointer}
 .actions{display:flex;gap:10px}
 .actions>*{flex:1}
@@ -261,12 +261,8 @@ dialog img{width:100%;height:auto;border-radius:16px;display:block;margin-bottom
     try{await Promise.all([document.fonts.load('120px "Instrument Serif"'),document.fonts.load('600 30px "DM Sans"'),document.fonts.load('400 30px "DM Sans"')])}catch(e){}
     var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
     var c=cv.getContext('2d'),t=totals();
-    c.fillStyle='#1c0b34';c.fillRect(0,0,W,H);
-    [[300,250,640,'40,120,189',.85],[920,330,620,'96,66,190',.85],[260,1080,860,'233,30,140',.9]].forEach(function(b){
-      var r=c.createRadialGradient(b[0],b[1],0,b[0],b[1],b[2]);
-      r.addColorStop(0,'rgba('+b[3]+','+b[4]+')');r.addColorStop(1,'rgba('+b[3]+',0)');
-      c.fillStyle=r;c.fillRect(0,0,W,H);
-    });
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#dca3b8');g.addColorStop(.45,'#da5a9c');g.addColorStop(1,'#cc2a8a');
+    c.fillStyle=g;c.fillRect(0,0,W,H);
     var sans='"DM Sans",system-ui,sans-serif',serif='"Instrument Serif",Georgia,serif';
     c.textBaseline='alphabetic';
     c.fillStyle='rgba(255,255,255,.8)';c.font='600 28px '+sans;
@@ -278,8 +274,8 @@ dialog img{width:100%;height:auto;border-radius:16px;display:block;margin-bottom
     var size=200;while(size>90){c.font=size+'px '+serif;if(c.measureText(big).width<=W-160)break;size-=6}
     c.fillText(big,80,230+size*0.95);
     var by=230+size*0.95+70;
-    c.fillStyle='rgba(255,255,255,.12)';roundRect(c,80,by,W-160,26,13);c.fill();
-    if(t.pct>0){var bg=c.createLinearGradient(80,0,W-80,0);bg.addColorStop(0,'#5aa9ff');bg.addColorStop(1,'#ff5cb4');c.fillStyle=bg;roundRect(c,80,by,Math.max(26,(W-160)*t.pct/100),26,13);c.fill()}
+    c.fillStyle='rgba(255,255,255,.32)';roundRect(c,80,by,W-160,26,13);c.fill();
+    if(t.pct>0){var bg=c.createLinearGradient(80,0,W-80,0);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#ffffff');c.fillStyle=bg;roundRect(c,80,by,Math.max(26,(W-160)*t.pct/100),26,13);c.fill()}
     c.font='500 30px '+sans;c.fillStyle='rgba(255,255,255,.8)';c.textAlign='left';
     c.fillText('Remboursé '+money(t.paid).replace(/ /g,' '),80,by+82);
     c.textAlign='center';c.fillText(t.pct+' %',W/2,by+82);
@@ -291,9 +287,9 @@ dialog img{width:100%;height:auto;border-radius:16px;display:block;margin-bottom
     y+=24;
     last.forEach(function(p){
       y+=84;
-      c.fillStyle='rgba(255,255,255,.14)';roundRect(c,80,y-56,W-160,72,20);c.fill();
+      c.fillStyle='rgba(255,255,255,.22)';roundRect(c,80,y-56,W-160,72,20);c.fill();
       c.fillStyle='#f1f3fb';c.font='600 32px '+sans;c.textAlign='left';c.fillText(p.label,108,y-8);
-      c.fillStyle='#8cf0c8';c.textAlign='right';c.fillText('− '+eur2.format(p.amount).replace(/ | /g,' '),W-108,y-8);
+      c.fillStyle='#ffffff';c.textAlign='right';c.fillText('− '+eur2.format(p.amount).replace(/ | /g,' '),W-108,y-8);
     });
     c.textAlign='left';c.fillStyle='rgba(255,255,255,.62)';c.font='400 24px '+sans;
     c.fillText('Mis à jour le '+new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),80,H-60);
