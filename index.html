@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Remboursement vélo</title>
+<meta name="claude:search" content="Petite application de suivi de remboursement pour un vélo électrique. On y voit le montant restant dû, une barre de progression et la liste des remboursements, et on ajoute un nom et un montant qui se déduit. Elle génère aussi une image à partager par SMS. Aussi appelée tableau de remboursement ou suivi de dette.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Une colonne étroite, un grand chiffre en serif, le reste en sans compact. */
+  --bg:#eef1f6; --card:#ffffff; --ink:#0f1633; --muted:#5b6585; --line:#dde2ee;
+  --accent:#2f4bff; --accent-ink:#ffffff; --good:#12805c; --bad:#c2371f;
+  --track:#dfe4f2;
+  --display:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0a0f24; --card:#131a38; --ink:#f1f3fb; --muted:#97a1c4; --line:#232c52;
+  --accent:#7d90ff; --accent-ink:#0a0f24; --good:#4cd6a4; --bad:#ff8a73; --track:#232c52; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a0f24; --card:#131a38; --ink:#f1f3fb; --muted:#97a1c4; --line:#232c52;
+  --accent:#7d90ff; --accent-ink:#0a0f24; --good:#4cd6a4; --bad:#ff8a73; --track:#232c52; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.app{max-width:520px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.icon-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:12px;font:inherit;font-size:18px;cursor:pointer;display:grid;place-items:center}
+.icon-btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:26px 24px 24px;display:flex;flex-direction:column;gap:18px}
+.hero .label{font-size:14px;color:var(--muted);font-weight:500}
+.big{font-family:var(--display);font-size:clamp(64px,19vw,92px);line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 0}
+.big small{font-size:.5em;margin-left:4px;color:var(--muted)}
+.bar{height:14px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--accent);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.stats{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink);font-weight:600}
+.done{color:var(--good);font-weight:600}
+form{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+form h2,.list h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:10px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-width:0;width:100%}
+input::placeholder{color:var(--muted)}
+#amount{max-width:140px;text-align:right;font-variant-numeric:tabular-nums}
+.primary{font:inherit;font-weight:600;border:0;border-radius:14px;padding:14px 18px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.secondary{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:var(--card);color:var(--ink);cursor:pointer}
+.actions{display:flex;gap:10px}
+.actions>*{flex:1}
+.err{min-height:18px;margin:0;font-size:13px;color:var(--bad)}
+.list{display:flex;flex-direction:column;gap:6px}
+.list h2{padding:4px 4px 8px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px 12px 16px}
+.item .who{flex:1;min-width:0}
+.item .who b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .who span{font-size:13px;color:var(--muted)}
+.item .amt{font-weight:600;font-variant-numeric:tabular-nums;color:var(--good);white-space:nowrap}
+.item .del{border:0;background:none;color:var(--muted);width:36px;height:36px;border-radius:10px;font-size:20px;cursor:pointer}
+.empty{color:var(--muted);text-align:center;padding:18px}
+dialog{border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,440px);max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(5,8,25,.6)}
+dialog h3{margin:0 0 12px;font-family:var(--display);font-weight:400;font-size:30px}
+dialog label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);margin-bottom:12px}
+dialog img{width:100%;height:auto;border-radius:16px;display:block;margin-bottom:12px}
+.hint{font-size:13px;color:var(--muted);margin:0 0 12px}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;font-size:14px;transition:transform .25s;z-index:9}
+.toast.on{transform:translate(-50%,0)}
+.toast button{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div class="kicker" id="kicker">Vélo électrique</div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Réglages" type="button">⚙</button>
+  </header>
+
+  <section class="hero" aria-live="polite">
+    <div>
+      <div class="label" id="heroLabel">Restant dû par Charlotte</div>
+      <p class="big" id="remaining">2 316 €</p>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barWrap"><i id="barFill"></i></div>
+    <div class="stats"><span>Remboursé <b id="paid">469 €</b></span><span id="pct">17 %</span><span>Prix <b id="price">2 785 €</b></span></div>
+  </section>
+
+  <form id="addForm" autocomplete="off" novalidate>
+    <h2>Nouveau remboursement</h2>
+    <div class="row">
+      <input id="label" type="text" placeholder="Nom (Vinted, Virement…)" maxlength="40" aria-label="Nom">
+      <input id="amount" type="text" inputmode="decimal" placeholder="0,00 €" aria-label="Montant en euros">
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="actions">
+      <button class="primary" type="submit">Déduire du restant</button>
+      <button class="secondary" type="button" id="shareBtn">Partager en image</button>
+    </div>
+  </form>
+
+  <section class="list">
+    <h2 id="listTitle">Remboursements</h2>
+    <div id="items"></div>
+  </section>
+</main>
+
+<dialog id="settings">
+  <h3>Réglages</h3>
+  <label>Prénom de la personne
+    <input id="setName" type="text" maxlength="30">
+  </label>
+  <label>Prix du vélo (€)
+    <input id="setPrice" type="text" inputmode="decimal">
+  </label>
+  <div class="actions">
+    <button class="secondary" type="button" id="setCancel">Annuler</button>
+    <button class="primary" type="button" id="setSave">Enregistrer</button>
+  </div>
+</dialog>
+
+<dialog id="shareDlg">
+  <h3>Image à partager</h3>
+  <img id="shareImg" alt="Résumé du remboursement">
+  <p class="hint" id="shareHint">Appuie longuement sur l'image pour l'enregistrer ou la copier, puis colle-la dans ton SMS.</p>
+  <div class="actions">
+    <button class="secondary" type="button" id="copyTxt">Copier le texte</button>
+    <button class="primary" type="button" id="doShare">Partager</button>
+  </div>
+  <p class="hint" id="shareMsg" style="margin:12px 0 0"></p>
+</dialog>
+
+<div class="toast" id="toast" role="status"><span id="toastTxt"></span><button type="button" id="toastUndo">Annuler</button></div>
+
+<script>
+(function(){
+  var KEY='remboursement-velo-v1';
+  var seed={name:'Charlotte',price:2785,payments:[
+    ['Vinted',60],['LBC Vélo',120],['Vinted',10],['Vinted',30],['Vinted',50],
+    ['Vinted',48],['Virement',52],['Virement',50],['Vinted',14],['Vinted',35]
+  ].map(function(p,i){return {id:'s'+i,label:p[0],amount:p[1],date:null}})};
+
+  var state=load();
+  function load(){
+    try{var raw=localStorage.getItem(KEY);if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.payments))return s}}catch(e){}
+    return JSON.parse(JSON.stringify(seed));
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+  var eur=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2});
+  var eur2=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
+  function money(n){return eur.format(n).replace(/ | /g,' ')}
+  function parseAmt(v){var n=parseFloat(String(v).replace(/\s|€/g,'').replace(',','.'));return isFinite(n)?Math.round(n*100)/100:NaN}
+  function totals(){
+    var paid=state.payments.reduce(function(a,p){return a+p.amount},0);
+    paid=Math.round(paid*100)/100;
+    var rem=Math.max(0,Math.round((state.price-paid)*100)/100);
+    var pct=state.price>0?Math.min(100,Math.round(paid/state.price*100)):0;
+    return {paid:paid,rem:rem,pct:pct};
+  }
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function fmtDate(iso){if(!iso)return '';var d=new Date(iso+'T12:00:00');return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}
+
+  function render(){
+    var t=totals();
+    $('heroLabel').textContent='Restant dû par '+state.name;
+    var done=t.rem===0;
+    $('remaining').innerHTML=done?'Soldé':esc(money(t.rem));
+    $('paid').textContent=money(t.paid);
+    $('price').textContent=money(state.price);
+    $('pct').textContent=done?'Remboursé en totalité':t.pct+' %';
+    $('pct').className=done?'done':'';
+    $('barFill').style.width=t.pct+'%';
+    $('barWrap').setAttribute('aria-valuenow',t.pct);
+    $('listTitle').textContent='Remboursements · '+state.payments.length;
+    var box=$('items');
+    if(!state.payments.length){box.innerHTML='<div class="empty">Aucun remboursement pour le moment.</div>';return}
+    box.innerHTML=state.payments.slice().reverse().map(function(p){
+      var d=fmtDate(p.date);
+      return '<div class="item"><div class="who"><b>'+esc(p.label)+'</b>'+(d?'<span>'+d+'</span>':'')+'</div>'+
+        '<div class="amt">− '+esc(money(p.amount))+'</div>'+
+        '<button class="del" type="button" data-id="'+p.id+'" aria-label="Supprimer '+esc(p.label)+'">×</button></div>';
+    }).join('');
+  }
+
+  /* Ajout */
+  $('addForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var label=$('label').value.trim(), amt=parseAmt($('amount').value);
+    if(!label){$('err').textContent='Ajoute un nom, par exemple Vinted.';$('label').focus();return}
+    if(!(amt>0)){$('err').textContent='Entre un montant supérieur à 0, par exemple 45,50.';$('amount').focus();return}
+    $('err').textContent='';
+    var d=new Date(),iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    state.payments.push({id:'p'+Date.now(),label:label,amount:amt,date:iso});
+    save();render();
+    $('label').value='';$('amount').value='';
+  });
+
+  /* Suppression avec annulation */
+  var lastRemoved=null,toastTimer=null;
+  $('items').addEventListener('click',function(e){
+    var b=e.target.closest('.del');if(!b)return;
+    var i=state.payments.findIndex(function(p){return p.id===b.dataset.id});
+    if(i<0)return;
+    lastRemoved={p:state.payments[i],i:i};
+    state.payments.splice(i,1);save();render();
+    $('toastTxt').textContent='Remboursement supprimé';
+    $('toast').classList.add('on');
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){$('toast').classList.remove('on')},5000);
+  });
+  $('toastUndo').addEventListener('click',function(){
+    if(lastRemoved){state.payments.splice(lastRemoved.i,0,lastRemoved.p);lastRemoved=null;save();render()}
+    $('toast').classList.remove('on');
+  });
+
+  /* Réglages */
+  $('settingsBtn').addEventListener('click',function(){
+    $('setName').value=state.name;$('setPrice').value=String(state.price).replace('.',',');
+    $('settings').showModal();
+  });
+  $('setCancel').addEventListener('click',function(){$('settings').close()});
+  $('setSave').addEventListener('click',function(){
+    var p=parseAmt($('setPrice').value),n=$('setName').value.trim();
+    if(n)state.name=n;
+    if(p>0)state.price=p;
+    save();render();$('settings').close();
+  });
+
+  /* Image de partage */
+  var shareBlob=null;
+  function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+  function summaryText(){
+    var t=totals();
+    return 'Vélo électrique : il reste '+eur2.format(t.rem)+' à rembourser ('+t.pct+' % remboursé sur '+eur2.format(state.price)+').';
+  }
+  async function drawImage(){
+    try{await Promise.all([document.fonts.load('120px "Instrument Serif"'),document.fonts.load('600 30px "DM Sans"'),document.fonts.load('400 30px "DM Sans"')])}catch(e){}
+    var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    var c=cv.getContext('2d'),t=totals();
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#10183f');g.addColorStop(1,'#080c20');
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+    var glow=c.createRadialGradient(W*0.85,0,0,W*0.85,0,700);glow.addColorStop(0,'rgba(80,110,255,.45)');glow.addColorStop(1,'rgba(80,110,255,0)');
+    c.fillStyle=glow;c.fillRect(0,0,W,H);
+    var sans='"DM Sans",system-ui,sans-serif',serif='"Instrument Serif",Georgia,serif';
+    c.textBaseline='alphabetic';
+    c.fillStyle='#97a1c4';c.font='600 28px '+sans;
+    c.fillText('VÉLO ÉLECTRIQUE',80,120);
+    c.font='500 36px '+sans;c.fillStyle='#c5cbe6';
+    c.fillText('Restant dû par '+state.name,80,230);
+    c.fillStyle='#f1f3fb';c.font='200px '+serif;
+    var big=t.rem===0?'Soldé':eur2.format(t.rem).replace(/ | /g,' ');
+    var size=200;while(size>90){c.font=size+'px '+serif;if(c.measureText(big).width<=W-160)break;size-=6}
+    c.fillText(big,80,230+size*0.95);
+    var by=230+size*0.95+70;
+    c.fillStyle='rgba(255,255,255,.12)';roundRect(c,80,by,W-160,26,13);c.fill();
+    if(t.pct>0){c.fillStyle='#7d90ff';roundRect(c,80,by,Math.max(26,(W-160)*t.pct/100),26,13);c.fill()}
+    c.font='500 30px '+sans;c.fillStyle='#97a1c4';c.textAlign='left';
+    c.fillText('Remboursé '+money(t.paid).replace(/ /g,' '),80,by+82);
+    c.textAlign='center';c.fillText(t.pct+' %',W/2,by+82);
+    c.textAlign='right';c.fillText('Prix '+money(state.price).replace(/ /g,' '),W-80,by+82);
+    c.textAlign='left';
+    var y=by+170;
+    c.fillStyle='#97a1c4';c.font='600 26px '+sans;c.fillText('DERNIERS REMBOURSEMENTS',80,y);
+    var last=state.payments.slice(-5).reverse();
+    y+=24;
+    last.forEach(function(p){
+      y+=84;
+      c.fillStyle='rgba(255,255,255,.07)';roundRect(c,80,y-56,W-160,72,20);c.fill();
+      c.fillStyle='#f1f3fb';c.font='600 32px '+sans;c.textAlign='left';c.fillText(p.label,108,y-8);
+      c.fillStyle='#4cd6a4';c.textAlign='right';c.fillText('− '+eur2.format(p.amount).replace(/ | /g,' '),W-108,y-8);
+    });
+    c.textAlign='left';c.fillStyle='#6a7499';c.font='400 24px '+sans;
+    c.fillText('Mis à jour le '+new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),80,H-60);
+    return new Promise(function(res){cv.toBlob(function(b){res(b)},'image/png')});
+  }
+  $('shareBtn').addEventListener('click',async function(){
+    $('shareMsg').textContent='';
+    shareBlob=await drawImage();
+    if(!shareBlob){return}
+    var old=$('shareImg').src;if(old&&old.indexOf('blob:')===0)URL.revokeObjectURL(old);
+    $('shareImg').src=URL.createObjectURL(shareBlob);
+    $('shareDlg').showModal();
+  });
+  $('doShare').addEventListener('click',async function(){
+    var msg=$('shareMsg');msg.textContent='';
+    try{
+      var file=new File([shareBlob],'remboursement-velo.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],text:summaryText()});
+      }else if(navigator.share){
+        await navigator.share({text:summaryText()});
+      }else{throw new Error('no-share')}
+    }catch(e){
+      if(e&&e.name==='AbortError')return;
+      msg.textContent='Le partage direct n’est pas disponible ici. Appuie longuement sur l’image pour l’enregistrer, ou copie le texte.';
+    }
+  });
+  $('copyTxt').addEventListener('click',async function(){
+    try{await navigator.clipboard.writeText(summaryText());$('shareMsg').textContent='Texte copié. Colle-le dans ton SMS.'}
+    catch(e){$('shareMsg').textContent=summaryText()}
+  });
+  $('shareDlg').addEventListener('click',function(e){if(e.target===this)this.close()});
+  $('settings').addEventListener('click',function(e){if(e.target===this)this.close()});
+
+  render();
+})();
+</script>
+</body>
+</html>
