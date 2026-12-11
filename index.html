@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Remboursement vélo</title>
 <meta name="claude:search" content="Petite application de suivi de remboursement pour un vélo électrique. On y voit le montant restant dû, une barre de progression et la liste des remboursements, et on ajoute un nom et un montant qui se déduit. Elle génère aussi une image à partager par SMS. Aussi appelée tableau de remboursement ou suivi de dette.">
-<meta name="theme-color" content="#0e7c8c">
+<meta name="theme-color" content="#0a6a7b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vélo">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -17,29 +17,29 @@
 <style>
 :root{
   /* Une colonne étroite, un grand chiffre en serif, le reste en sans compact. */
-  --bg:#d3ecee; --bga:#e6f5f6; --bgb:#b9dde2;
+  --bg:#9cc8ce; --bga:#b4dade; --bgb:#6fa7b1;
   --card:rgba(255,255,255,.66); --solid:#ffffff; --field:rgba(255,255,255,.72);
-  --ink:#0b2b34; --muted:#4f747d; --line:rgba(15,110,128,.20);
-  --accent:#0b7285; --accent-ink:#ffffff; --good:#12805c; --bad:#c2371f;
-  --track:rgba(15,110,128,.16);
-  --blue:#2fb1b9; --pink:#0f8a9a; --violet:#0a6073;
+  --ink:#06222b; --muted:#3a6069; --line:rgba(6,70,88,.24);
+  --accent:#075d6e; --accent-ink:#ffffff; --good:#12805c; --bad:#c2371f;
+  --track:rgba(6,70,88,.20);
+  --blue:#1a95a2; --pink:#0b7585; --violet:#064d61;
   --card-soft:rgba(255,255,255,.45); --sep:#ffffff;
-  --b1:rgba(70,190,200,.42); --b2:rgba(190,235,238,.60); --b3:rgba(14,124,140,.30);
+  --b1:rgba(25,140,158,.50); --b2:rgba(120,195,205,.45); --b3:rgba(5,75,95,.38);
   --display:'Instrument Serif',Georgia,'Times New Roman',serif;
   --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#07222a; --bga:#0b3640; --bgb:#051a21; --card:rgba(14,74,88,.52); --solid:#0d3a46; --field:rgba(255,255,255,.07);
+  --bg:#041418; --bga:#062832; --bgb:#030e12; --card:rgba(8,58,72,.55); --solid:#07303b; --field:rgba(255,255,255,.07);
   --ink:#e9f8fa; --muted:#9fc6cd; --line:rgba(255,255,255,.13);
   --accent:#5fd3da; --accent-ink:#05222a; --good:#5be0b0; --bad:#ff9a85; --track:rgba(255,255,255,.14);
-  --blue:#86e8e8; --pink:#3ec6cf; --violet:#2ba3bb; --card-soft:rgba(14,74,88,.42); --sep:rgba(255,255,255,.22);
-  --b1:rgba(60,190,205,.32); --b2:rgba(140,230,235,.14); --b3:rgba(14,150,168,.50); color-scheme:dark}}
+  --blue:#86e8e8; --pink:#3ec6cf; --violet:#2ba3bb; --card-soft:rgba(8,58,72,.45); --sep:rgba(255,255,255,.22);
+  --b1:rgba(40,160,180,.30); --b2:rgba(100,200,210,.12); --b3:rgba(8,120,140,.50); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#07222a; --bga:#0b3640; --bgb:#051a21; --card:rgba(14,74,88,.52); --solid:#0d3a46; --field:rgba(255,255,255,.07);
+  --bg:#041418; --bga:#062832; --bgb:#030e12; --card:rgba(8,58,72,.55); --solid:#07303b; --field:rgba(255,255,255,.07);
   --ink:#e9f8fa; --muted:#9fc6cd; --line:rgba(255,255,255,.13);
   --accent:#5fd3da; --accent-ink:#05222a; --good:#5be0b0; --bad:#ff9a85; --track:rgba(255,255,255,.14);
-  --blue:#86e8e8; --pink:#3ec6cf; --violet:#2ba3bb; --card-soft:rgba(14,74,88,.42); --sep:rgba(255,255,255,.22);
-  --b1:rgba(60,190,205,.32); --b2:rgba(140,230,235,.14); --b3:rgba(14,150,168,.50); color-scheme:dark}
+  --blue:#86e8e8; --pink:#3ec6cf; --violet:#2ba3bb; --card-soft:rgba(8,58,72,.45); --sep:rgba(255,255,255,.22);
+  --b1:rgba(40,160,180,.30); --b2:rgba(100,200,210,.12); --b3:rgba(8,120,140,.50); color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);background-image:linear-gradient(170deg,var(--bga),var(--bgb));background-attachment:fixed;color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;min-height:100%}
@@ -72,7 +72,7 @@ form h2,.list h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;te
 input{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-width:0;width:100%}
 input::placeholder{color:var(--muted)}
 #amount{max-width:140px;text-align:right;font-variant-numeric:tabular-nums}
-.primary{font:inherit;font-weight:600;border:0;border-radius:14px;padding:14px 18px;background:linear-gradient(100deg,#1596a6,#0a6478);color:#fff;cursor:pointer;box-shadow:0 10px 24px -12px rgba(10,100,120,.85)}
+.primary{font:inherit;font-weight:600;border:0;border-radius:14px;padding:14px 18px;background:linear-gradient(100deg,#0f7f91,#064a5e);color:#fff;cursor:pointer;box-shadow:0 10px 24px -12px rgba(10,100,120,.85)}
 .secondary{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:var(--field);color:var(--ink);cursor:pointer}
 .actions{display:flex;gap:10px}
 .actions>*{flex:1}
@@ -87,6 +87,12 @@ input::placeholder{color:var(--muted)}
 .item .who span{font-size:13px;color:var(--muted)}
 .item .amt{font-weight:600;font-variant-numeric:tabular-nums;color:var(--good);white-space:nowrap}
 .item .del{border:0;background:none;color:var(--muted);width:36px;height:36px;border-radius:10px;font-size:20px;cursor:pointer}
+.backup{margin-top:4px;text-align:center}
+.backup summary{cursor:pointer;font-size:13px;color:var(--muted);padding:10px;list-style:none;display:inline-block;opacity:.85}
+.backup summary::-webkit-details-marker{display:none}
+.backup details>*:not(summary){text-align:left}
+.backup textarea{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px;width:100%;resize:vertical;margin-bottom:10px}
+.backup .secondary{padding:11px 14px;font-size:14px}
 .empty{color:var(--muted);text-align:center;padding:18px}
 dialog{border:1px solid var(--line);border-radius:24px;background:var(--solid);color:var(--ink);padding:20px;width:min(92vw,440px);max-height:92vh;overflow:auto}
 dialog::backdrop{background:rgba(5,8,25,.6)}
@@ -132,6 +138,19 @@ dialog img{width:100%;height:auto;border-radius:16px;display:block;margin-bottom
     <h2 id="listTitle">Remboursements</h2>
     <div id="items"></div>
   </section>
+
+  <footer class="backup">
+    <details id="bk">
+      <summary>Sauvegarde et restauration</summary>
+      <p class="hint">Copie ce texte et garde-le dans tes notes. Pour restaurer, colle une sauvegarde ici puis appuie sur Restaurer.</p>
+      <textarea id="bkText" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Données de sauvegarde"></textarea>
+      <div class="actions">
+        <button class="secondary" id="bkCopy" type="button">Copier</button>
+        <button class="secondary" id="bkRestore" type="button">Restaurer</button>
+      </div>
+      <p class="hint" id="bkMsg" role="status" style="margin:10px 0 0"></p>
+    </details>
+  </footer>
 </main>
 
 <dialog id="settings">
@@ -267,9 +286,9 @@ dialog img{width:100%;height:auto;border-radius:16px;display:block;margin-bottom
     try{await Promise.all([document.fonts.load('120px "Instrument Serif"'),document.fonts.load('600 30px "DM Sans"'),document.fonts.load('400 30px "DM Sans"')])}catch(e){}
     var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
     var c=cv.getContext('2d'),t=totals();
-    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b8fa0');g.addColorStop(.5,'#0d6477');g.addColorStop(1,'#07404f');
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0f7487');g.addColorStop(.5,'#08495b');g.addColorStop(1,'#042c38');
     c.fillStyle=g;c.fillRect(0,0,W,H);
-    var gl=c.createRadialGradient(W*0.9,60,0,W*0.9,60,780);gl.addColorStop(0,'rgba(120,226,232,.5)');gl.addColorStop(1,'rgba(120,226,232,0)');
+    var gl=c.createRadialGradient(W*0.9,60,0,W*0.9,60,780);gl.addColorStop(0,'rgba(90,205,214,.42)');gl.addColorStop(1,'rgba(90,205,214,0)');
     c.fillStyle=gl;c.fillRect(0,0,W,H);
     var gr=document.createElement('canvas');gr.width=W;gr.height=H;
     var gx=gr.getContext('2d'),nz=gx.createImageData(W,H),nd=nz.data;
@@ -335,6 +354,28 @@ dialog img{width:100%;height:auto;border-radius:16px;display:block;margin-bottom
   });
   $('shareDlg').addEventListener('click',function(e){if(e.target===this)this.close()});
   $('settings').addEventListener('click',function(e){if(e.target===this)this.close()});
+
+  /* Sauvegarde et restauration */
+  var armed=false;
+  function fillBackup(){$('bkText').value=JSON.stringify(state);armed=false;$('bkMsg').textContent=''}
+  $('bk').addEventListener('toggle',function(){if(this.open)fillBackup()});
+  $('bkCopy').addEventListener('click',async function(){
+    fillBackup();
+    try{await navigator.clipboard.writeText($('bkText').value);$('bkMsg').textContent='Sauvegarde copiée. Colle-la dans tes notes.'}
+    catch(e){$('bkText').focus();$('bkText').select();$('bkMsg').textContent='Le texte est sélectionné : copie-le à la main.'}
+  });
+  $('bkText').addEventListener('input',function(){armed=false});
+  $('bkRestore').addEventListener('click',function(){
+    var m=$('bkMsg'),d;
+    try{d=JSON.parse($('bkText').value)}catch(e){m.textContent='Texte invalide. Colle la sauvegarde complète.';armed=false;return}
+    if(!d||!Array.isArray(d.payments)||!(d.price>0)){m.textContent='Texte invalide. Colle la sauvegarde complète.';armed=false;return}
+    var pays=d.payments.filter(function(p){return p&&p.amount>0&&p.label}).map(function(p,i){
+      return {id:String(p.id||('r'+i)),label:String(p.label).slice(0,40),amount:Math.round(p.amount*100)/100,date:p.date||null};
+    });
+    if(!armed){armed=true;m.textContent='Cela remplace les données actuelles par '+pays.length+' remboursements. Appuie encore sur Restaurer pour confirmer.';return}
+    state={name:String(d.name||'Charlotte').slice(0,30),price:d.price,payments:pays};
+    armed=false;save();render();m.textContent='Sauvegarde restaurée.';
+  });
 
   render();
 })();
