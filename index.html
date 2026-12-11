@@ -78,7 +78,8 @@ input::placeholder{color:var(--muted)}
 .actions>*{flex:1}
 form .actions{flex-direction:column}
 form .actions>*{width:100%}
-.err{min-height:18px;margin:0;font-size:13px;color:var(--bad)}
+.err{margin:0;font-size:13px;color:var(--bad)}
+.err:empty{display:none}
 .list{display:flex;flex-direction:column;gap:6px}
 .list h2{padding:4px 4px 8px}
 #items{background:var(--card-soft);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:4px 0;overflow:hidden}
@@ -126,7 +127,7 @@ dialog img{width:100%;height:auto;border-radius:16px;display:block;margin-bottom
   <form id="addForm" autocomplete="off" novalidate>
     <h2>Nouveau remboursement</h2>
     <div class="row">
-      <input id="label" type="text" placeholder="Libellé (Vinted, virement…)" maxlength="40" aria-label="Libellé">
+      <input id="label" type="text" placeholder="Libellé" maxlength="40" aria-label="Libellé">
       <input id="amount" type="text" inputmode="decimal" placeholder="0,00 €" aria-label="Montant en euros">
     </div>
     <p class="err" id="err" role="alert"></p>
