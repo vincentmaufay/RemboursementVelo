@@ -21,8 +21,9 @@
   --ink:#3b1b2d; --muted:#8c6478; --line:rgba(205,90,140,.18);
   --accent:#cf2480; --accent-ink:#ffffff; --good:#12805c; --bad:#c2371f;
   --track:rgba(220,110,160,.18);
-  --blue:#e6779f; --pink:#d92b8f; --violet:#bf2a7e;
-  --b1:rgba(235,160,190,.50); --b2:rgba(252,205,220,.60); --b3:rgba(219,43,143,.26);
+  --blue:#f09ab9; --pink:#e5589e; --violet:#d9709f;
+  --card-soft:rgba(255,255,255,.5); --sep:#ffffff;
+  --b1:rgba(240,170,195,.50); --b2:rgba(253,210,222,.60); --b3:rgba(242,120,170,.28);
   --display:'Instrument Serif',Georgia,'Times New Roman',serif;
   --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -30,14 +31,14 @@
   --bg:#220d1b; --card:rgba(80,28,58,.55); --solid:#341329; --field:rgba(255,255,255,.07);
   --ink:#fdeff5; --muted:#d4a9bd; --line:rgba(255,255,255,.13);
   --accent:#ff5cb4; --accent-ink:#2a0a24; --good:#5be0b0; --bad:#ff9a85; --track:rgba(255,255,255,.14);
-  --blue:#ff9cc6; --pink:#ff5cb4; --violet:#f0589f;
-  --b1:rgba(230,140,180,.38); --b2:rgba(255,190,210,.20); --b3:rgba(219,43,143,.50); color-scheme:dark}}
+  --blue:#ffa8cb; --pink:#ff6cb4; --violet:#f57fb0; --card-soft:rgba(80,28,58,.45); --sep:rgba(255,255,255,.22);
+  --b1:rgba(235,150,185,.34); --b2:rgba(255,195,215,.18); --b3:rgba(240,110,170,.42); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#220d1b; --card:rgba(80,28,58,.55); --solid:#341329; --field:rgba(255,255,255,.07);
   --ink:#fdeff5; --muted:#d4a9bd; --line:rgba(255,255,255,.13);
   --accent:#ff5cb4; --accent-ink:#2a0a24; --good:#5be0b0; --bad:#ff9a85; --track:rgba(255,255,255,.14);
-  --blue:#ff9cc6; --pink:#ff5cb4; --violet:#f0589f;
-  --b1:rgba(230,140,180,.38); --b2:rgba(255,190,210,.20); --b3:rgba(219,43,143,.50); color-scheme:dark}
+  --blue:#ffa8cb; --pink:#ff6cb4; --violet:#f57fb0; --card-soft:rgba(80,28,58,.45); --sep:rgba(255,255,255,.22);
+  --b1:rgba(235,150,185,.34); --b2:rgba(255,195,215,.18); --b3:rgba(240,110,170,.42); color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;min-height:100%}
@@ -68,14 +69,16 @@ form h2,.list h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;te
 input{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-width:0;width:100%}
 input::placeholder{color:var(--muted)}
 #amount{max-width:140px;text-align:right;font-variant-numeric:tabular-nums}
-.primary{font:inherit;font-weight:600;border:0;border-radius:14px;padding:14px 18px;background:linear-gradient(100deg,#ea5fa5,#d02584);color:#fff;cursor:pointer;box-shadow:0 10px 24px -12px rgba(217,43,143,.8)}
+.primary{font:inherit;font-weight:600;border:0;border-radius:14px;padding:14px 18px;background:linear-gradient(100deg,#ee72ac,#dc4a95);color:#fff;cursor:pointer;box-shadow:0 10px 24px -12px rgba(229,88,158,.8)}
 .secondary{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:var(--field);color:var(--ink);cursor:pointer}
 .actions{display:flex;gap:10px}
 .actions>*{flex:1}
 .err{min-height:18px;margin:0;font-size:13px;color:var(--bad)}
 .list{display:flex;flex-direction:column;gap:6px}
 .list h2{padding:4px 4px 8px}
-.item{display:flex;align-items:center;gap:12px;background:var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:12px 8px 12px 16px}
+#items{background:var(--card-soft);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:4px 0;overflow:hidden}
+.item{position:relative;display:flex;align-items:center;gap:12px;padding:13px 8px 13px 18px}
+.item+.item::before{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:var(--sep)}
 .item .who{flex:1;min-width:0}
 .item .who b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .who span{font-size:13px;color:var(--muted)}
@@ -112,13 +115,13 @@ dialog img{width:100%;height:auto;border-radius:16px;display:block;margin-bottom
   <form id="addForm" autocomplete="off" novalidate>
     <h2>Nouveau remboursement</h2>
     <div class="row">
-      <input id="label" type="text" placeholder="Nom (Vinted, Virement…)" maxlength="40" aria-label="Nom">
+      <input id="label" type="text" placeholder="Libellé (Vinted, virement…)" maxlength="40" aria-label="Libellé">
       <input id="amount" type="text" inputmode="decimal" placeholder="0,00 €" aria-label="Montant en euros">
     </div>
     <p class="err" id="err" role="alert"></p>
     <div class="actions">
-      <button class="primary" type="submit">Déduire du restant</button>
-      <button class="secondary" type="button" id="shareBtn">Partager en image</button>
+      <button class="primary" type="submit">Déduire</button>
+      <button class="secondary" type="button" id="shareBtn">Partager</button>
     </div>
   </form>
 
@@ -211,7 +214,7 @@ dialog img{width:100%;height:auto;border-radius:16px;display:block;margin-bottom
   $('addForm').addEventListener('submit',function(e){
     e.preventDefault();
     var label=$('label').value.trim(), amt=parseAmt($('amount').value);
-    if(!label){$('err').textContent='Ajoute un nom, par exemple Vinted.';$('label').focus();return}
+    if(!label){$('err').textContent='Ajoute un libellé, par exemple Vinted.';$('label').focus();return}
     if(!(amt>0)){$('err').textContent='Entre un montant supérieur à 0, par exemple 45,50.';$('amount').focus();return}
     $('err').textContent='';
     var d=new Date(),iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -261,7 +264,7 @@ dialog img{width:100%;height:auto;border-radius:16px;display:block;margin-bottom
     try{await Promise.all([document.fonts.load('120px "Instrument Serif"'),document.fonts.load('600 30px "DM Sans"'),document.fonts.load('400 30px "DM Sans"')])}catch(e){}
     var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
     var c=cv.getContext('2d'),t=totals();
-    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#dca3b8');g.addColorStop(.45,'#da5a9c');g.addColorStop(1,'#cc2a8a');
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#e8a8c0');g.addColorStop(.5,'#e56fa8');g.addColorStop(1,'#d93f90');
     c.fillStyle=g;c.fillRect(0,0,W,H);
     var sans='"DM Sans",system-ui,sans-serif',serif='"Instrument Serif",Georgia,serif';
     c.textBaseline='alphabetic';
